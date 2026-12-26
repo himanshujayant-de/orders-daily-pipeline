@@ -1,0 +1,17 @@
+# Downloaded archives
+*.zip
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+.databrickscfg
+
+# Operating system files
+.DS_Store
+Thumbs.db
+job.json

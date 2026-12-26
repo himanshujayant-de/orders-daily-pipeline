@@ -1,0 +1,85 @@
+{
+  "name": "orders_daily_pipeline",
+  "max_concurrent_runs": 1,
+  "parameters": [
+    {
+      "name": "catalog",
+      "default": "workspace"
+    },
+    {
+      "name": "schema",
+      "default": "job_practice"
+    },
+    {
+      "name": "run_date",
+      "default": ""
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "bronze_ingest",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/YOUR_DATABRICKS_USERNAME/Orders_daily_pipeline/01_bronze_ingest",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "catalog": "{{job.parameters.catalog}}",
+          "schema": "{{job.parameters.schema}}",
+          "run_date": "{{job.parameters.run_date}}",
+          "num_rows": "1000"
+        }
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 30000,
+      "timeout_seconds": 1800
+    },
+    {
+      "task_key": "silver_transform",
+      "depends_on": [
+        {
+          "task_key": "bronze_ingest"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/YOUR_DATABRICKS_USERNAME/Orders_daily_pipeline/02_silver_transform",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "catalog": "{{job.parameters.catalog}}",
+          "schema": "{{job.parameters.schema}}",
+          "run_date": "{{job.parameters.run_date}}",
+          "max_reject_pct": "20"
+        }
+      },
+      "max_retries": 0,
+      "timeout_seconds": 1800
+    },
+    {
+      "task_key": "gold_aggregate",
+      "depends_on": [
+        {
+          "task_key": "silver_transform"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/YOUR_DATABRICKS_USERNAME/Orders_daily_pipeline/03_gold_aggregate",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "catalog": "{{job.parameters.catalog}}",
+          "schema": "{{job.parameters.schema}}",
+          "run_date": "{{job.parameters.run_date}}"
+        }
+      },
+      "max_retries": 1,
+      "timeout_seconds": 1800
+    }
+  ],
+  "schedule": {
+    "quartz_cron_expression": "0 0 6 * * ?",
+    "timezone_id": "Asia/Kolkata",
+    "pause_status": "UNPAUSED"
+  },
+  "email_notifications": {
+    "on_failure": [
+      "YOUR_EMAIL@example.com"
+    ]
+  }
+}
