@@ -62,6 +62,7 @@ reject_pct = round(invalid_cnt * 100.0 / max(bronze_cnt, 1), 2)
 print(f"bronze={bronze_cnt}  rejected={invalid_cnt} ({reject_pct}%)  threshold={max_reject_pct}%")
 
 # data-quality gate: fail the task (and the job) before touching silver
+# Validate rejected records against the configured data quality threshold.
 if reject_pct > max_reject_pct:
     raise Exception(f"DQ gate failed: {reject_pct}% rejected > {max_reject_pct}% allowed")
 
