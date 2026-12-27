@@ -1,0 +1,37 @@
+name: Orders Pipeline CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    name: Validate Project
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate Python files
+        run: |
+          python -m py_compile 01_bronze_ingest.py
+          python -m py_compile 02_silver_transform.py
+          python -m py_compile 03_gold_aggregate.py
+
+      - name: Validate JSON configuration
+        run: |
+          python -m json.tool job.template.json > /dev/null
+
+      - name: CI completed
+        run: echo "All project validation checks passed!"
